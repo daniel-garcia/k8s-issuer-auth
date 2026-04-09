@@ -1,0 +1,19 @@
+image:
+  repository: ghcr.io/daniel-garcia/k8s-issuer-auth
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# URL of the central auth server
+serverURL: "http://k8s-issuer-auth-server:8080"
+
+# Audience to request in the projected SA token — must match server config
+audience: "k8s-issuer-auth"
+
+# Token expiration in seconds
+tokenExpirationSeconds: 3600
+
+# How often the client pings the server (e.g. "10s", "30s", "0" for once)
+interval: "10s"
+
+serviceAccount:
+  name: k8s-issuer-auth-client

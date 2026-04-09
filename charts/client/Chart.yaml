@@ -1,0 +1,5 @@
+apiVersion: v2
+name: k8s-issuer-auth-client
+description: Test client that authenticates to the central server using a projected SA token
+version: 0.1.0
+appVersion: "0.1.0"

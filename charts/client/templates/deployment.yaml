@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "client.fullname" . }}
+  labels:
+    {{- include "client.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "client.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "client.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      containers:
+        - name: client
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["client"]
+          args:
+            - "--server={{ .Values.serverURL }}"
+            - "--token-path=/var/run/secrets/tokens/auth-token"
+            - "--interval={{ .Values.interval }}"
+          volumeMounts:
+            - name: token
+              mountPath: /var/run/secrets/tokens
+              readOnly: true
+      volumes:
+        - name: token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: auth-token
+                  expirationSeconds: {{ .Values.tokenExpirationSeconds }}
+                  audience: {{ .Values.audience | quote }}

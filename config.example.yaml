@@ -1,0 +1,31 @@
+server:
+  listen: ":8080"
+  audience: "k8s-issuer-auth"
+  # tlsCert: /etc/tls/tls.crt
+  # tlsKey: /etc/tls/tls.key
+
+trustedIssuers:
+  # EKS cluster — uses standard OIDC discovery (no extra config needed)
+  - name: "prod-us-east-1"
+    issuerURL: "https://oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE1234567890"
+    allowedServiceAccounts:
+      - namespace: "default"
+        name: "my-app"
+      - namespace: "monitoring"
+        name: "metrics-collector"
+
+  # Another cluster — using direct JWKS URL (skip OIDC discovery)
+  - name: "staging-eu-west-1"
+    issuerURL: "https://oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLE0987654321"
+    allowedServiceAccounts:
+      - namespace: "default"
+        name: "my-app"
+
+  # Self-hosted cluster — custom CA bundle for TLS
+  - name: "on-prem-dc1"
+    issuerURL: "https://k8s-api.dc1.internal:6443"
+    jwksURL: "https://k8s-api.dc1.internal:6443/openid/v1/jwks"
+    caBundle: "/etc/issuer-ca/dc1.pem"
+    allowedServiceAccounts:
+      - namespace: "infra"
+        name: "sync-agent"
